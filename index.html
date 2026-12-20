@@ -2,27 +2,26 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f6f5c">
 <title>Silvester-/ Neujahrsblasen</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Neujahrsblasen">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--muted:#66706b;--line:#d9ddd8;--accent:#1f6f5c;--warn:#a14a04;--warn-bg:#fdf0c8;--danger:#b42318;--ok-bg:#e3f1ec}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+header{position:relative;z-index:20;background:var(--accent);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
 header h1{font-size:17px;margin:0 0 6px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
 header h1 small{font-weight:400;opacity:.85;font-size:13px;align-self:center;text-align:right}
 nav{display:flex;gap:4px}
 nav button{flex:1;background:transparent;border:0;color:#fff;opacity:.75;padding:10px 4px 11px;font:inherit;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
 nav button.active{opacity:1;border-bottom-color:#fff;font-weight:600}
-main{max-width:640px;margin:0 auto;padding:14px calc(12px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto;padding:14px calc(12px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 section{display:none}
 section.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -35,6 +34,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .row{display:flex;gap:10px}
 .row>.field{flex:1;min-width:0}
 .row>.field.small{flex:0 0 34%}
+.row.namerow{position:relative}
+.row.namerow>.field{position:static}
+#actionBar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;gap:10px;justify-content:center;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+#actionBar .inner{display:flex;gap:10px;width:100%;max-width:640px}
+#actionBar #btnClear{flex:0 0 auto}
+#actionBar #btnConfirm{flex:1;padding:14px;font-size:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:16px;padding:11px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .btn.big{width:100%;padding:16px;font-size:18px}
@@ -70,7 +75,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 #lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 16px 16px}
 #lock.show{display:flex}
 #lock .card{max-width:420px;width:100%}
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2421;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2421;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.err{background:var(--danger)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -85,7 +90,7 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
 .maprow span{flex:0 0 42%;font-size:14px}
 .maprow select{font-size:15px;padding:8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1;min-width:70px;font:inherit;font-size:15px;padding:10px 6px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+.seg button{flex:0 0 auto;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 #fAnredeEigen{margin-top:8px;display:none}
 #fAnredeEigen.show{display:block}
@@ -112,10 +117,18 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
   <div class="card">
     <div class="linked" id="linked"><span id="linkedTxt"></span><button class="btn mini" id="unlink" type="button">Verknüpfung lösen</button></div>
 
+    <div class="row namerow">
+      <div class="field"><label for="e_v1">V​orname</label>
+        <input type="text" id="e_v1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words" placeholder="tippen…">
+        <div class="suggest" id="sVor"></div></div>
+      <div class="field"><label for="e_n1">N​achname</label>
+        <input type="text" id="e_n1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words" placeholder="tippen…">
+        <div class="suggest" id="sName"></div></div>
+    </div>
     <div class="field">
-      <label for="e_n1">N​ame</label>
-      <input type="text" id="e_n1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words" placeholder="N​ame tippen…">
-      <div class="suggest" id="sName"></div>
+      <label for="e_f1">F​irma (optional)</label>
+      <input type="text" id="e_f1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words">
+      <div class="suggest" id="sFirma"></div>
     </div>
     <div class="field">
       <label>Anrede</label>
@@ -139,14 +152,6 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
       <button type="button" class="chip" id="vorjahrChip"></button>
     </div>
     <label class="check"><input type="checkbox" id="fBesch" checked> Spendenbescheinigung gewünscht</label>
-    <div class="field">
-      <label for="fBem">Bemerkung (optional)</label>
-      <textarea id="fBem" rows="2"></textarea>
-    </div>
-    <button class="btn primary big" id="btnConfirm" type="button">Bestätigen</button>
-    <div class="btns" style="margin-top:10px;justify-content:center">
-      <button class="btn mini" id="btnClear" type="button">Formular leeren</button>
-    </div>
   </div>
 </section>
 
@@ -233,6 +238,7 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
 </section>
 </main>
 
+<div id="actionBar"><div class="inner"><button class="btn" id="btnClear" type="button">Leeren</button><button class="btn primary" id="btnConfirm" type="button">Bestätigen</button></div></div>
 <div id="lock"><div class="card">
   <h2>Spenderliste entsperren</h2>
   <p class="sub" id="lockTxt" style="margin-top:0">Bitte das Passwort eingeben, das du vom Verein bekommen hast. Das ist nur einmal pro Handy nötig.</p>
@@ -311,8 +317,8 @@ function parseCSV(text){
 }
 async function readText(file){const buf=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}}
 function toCSV(rows){return '\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')}
-const EXPORT_HEAD=['ID','StammID','Anrede','Name','Strasse','PLZ','Ort','Betrag','Bescheinigung','Bemerkung','Kassierer','Zeitpunkt'];
-function entryRow(e){return [e.id,e.stammId,e.anrede??'',e.name,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,fmtTime(e.zeit)]}
+const EXPORT_HEAD=['ID','StammID','Anrede','Name','Vorname','Nachname','Firma','Strasse','PLZ','Ort','Betrag','Bescheinigung','Bemerkung','Kassierer','Zeitpunkt'];
+function entryRow(e){ensureParts(e);return [e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,fmtTime(e.zeit)]}
 function downloadFile(name,content,type){
   const blob=new Blob([content],{type:type||'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
@@ -320,7 +326,7 @@ function downloadFile(name,content,type){
 }
 
 /* ---------- Stammdaten ---------- */
-function indexDonors(){for(const d of stamm){d._n=norm(d.name);d._s=norm(d.strasse+' '+(d.ort||''))}}
+function indexDonors(){for(const d of stamm){ensureParts(d);d._n=norm(d.name);d._s=norm(d.strasse+' '+(d.ort||''))}}
 indexDonors();
 function saveStamm(){store(LS.stamm,stamm.map(({_n,_s,...r})=>r));indexDonors();renderAll();renderGen()}
 
@@ -345,16 +351,25 @@ function guessMap(headers){
   if(map.id<0){const i=nh.findIndex((h,j)=>h==='nr'&&!used.has(j));if(i>=0)map.id=i}
   return map;
 }
+function dispName(v,n,f){const p=[v,n].filter(Boolean).join(' ');return p&&f?`${p} (${f})`:(p||f||'')}
+/* ältere Daten haben nur „name“ – in Vorname/Nachname/Firma aufteilen */
+function ensureParts(d){
+  if(d.vorname==null&&d.nachname==null&&d.firma==null){
+    let nm=String(d.name||''),f='';const m=nm.match(/^(.*?)\s*\(([^()]*)\)$/);if(m){nm=m[1];f=m[2]}
+    const [v,n]=splitName(nm);d.vorname=v;d.nachname=n;d.firma=f;
+  }
+  return d;
+}
 function buildDonor(row,map){
   const g=k=>map[k]>=0?String(row[map[k]]??'').trim():'';
-  const person=g('name')||[g('vorname'),g('nachname')].filter(Boolean).join(' ');
-  const firma=g('firma');
-  const name=person&&firma?`${person} (${firma})`:(person||firma);
+  let vorname=g('vorname'),nachname=g('nachname');const firma=g('firma');
+  if(!vorname&&!nachname&&g('name'))nachname=g('name');
+  const name=dispName(vorname,nachname,firma);
   const strasse=[g('strasse'),g('hausnr')].filter(Boolean).join(' ');
   if(!name&&!strasse)return null;
   let plz=g('plz'),ort=g('ort');const b=parseAmount(g('betrag'));
   if(!plz){const m=ort.match(/^(\d{5})\s+(.+)$/);if(m){plz=m[1];ort=m[2]}} // „12345 Musterdorf“ in einer Spalte
-  return {id:g('id')||hash(norm(name)+'|'+norm(strasse)+'|'+plz),name,anrede:g('anrede'),strasse,plz,ort,betrag:isNaN(b)?null:b,raw:row.map(x=>String(x??''))};
+  return {id:g('id')||hash(norm(name)+'|'+norm(strasse)+'|'+plz),name,vorname,nachname,firma,anrede:g('anrede'),strasse,plz,ort,betrag:isNaN(b)?null:b,raw:row.map(x=>String(x??''))};
 }
 function renderMapping(){
   const box=$('#mapping');
@@ -410,7 +425,8 @@ function search(q,kind){
   return res.slice(0,40);
 }
 function recordedFor(id){return entries.find(e=>e.stammId===id&&e.id!==editingId)}
-function setupSuggest(input,box,kind){
+function setupSuggest(input,box,kind,getQ){
+  getQ=getQ||(()=>input.value);
   let items=[],hl=-1;
   const close=()=>{box.classList.remove('open');hl=-1};
   const render=()=>{
@@ -422,8 +438,8 @@ function setupSuggest(input,box,kind){
         :`<div class="sug${i===hl?' hl':''}" data-i="${i}"><b>${esc(d.strasse)}</b> – ${esc(d.name)}${badge}<div class="sub">${ort}</div></div>`}).join('');
     box.classList.add('open');
   };
-  input.addEventListener('input',()=>{items=input.value.trim().length>=2?search(input.value,kind):[];hl=-1;render()});
-  input.addEventListener('focus',()=>{if(input.value.trim().length>=2&&!linkedId){items=search(input.value,kind);render()}});
+  input.addEventListener('input',()=>{const q=getQ();items=input.value.trim().length>=2||q.trim().length>=3?search(q,kind):[];hl=-1;render()});
+  input.addEventListener('focus',()=>{const q=getQ();if(input.value.trim().length>=2&&!linkedId){items=search(q,kind);render()}});
   input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==input)close()},180));
   input.addEventListener('keydown',e=>{
     if(!box.classList.contains('open'))return;
@@ -437,13 +453,17 @@ function setupSuggest(input,box,kind){
 }
 
 /* ---------- Formular ---------- */
-const F={name:$('#e_n1'),strasse:$('#e_s1'),plz:$('#e_p1'),ort:$('#e_o1'),betrag:$('#fBetrag'),besch:$('#fBesch'),bem:$('#fBem')};
+const F={vor:$('#e_v1'),nach:$('#e_n1'),firma:$('#e_f1'),strasse:$('#e_s1'),plz:$('#e_p1'),ort:$('#e_o1'),betrag:$('#fBetrag'),besch:$('#fBesch')};
+const formEmpty=()=>!F.vor.value.trim()&&!F.nach.value.trim()&&!F.firma.value.trim();
+const nameQ=()=>[F.vor.value,F.nach.value,F.firma.value].join(' ');
 let linkedId='',editingId='',vorjahr=null;
 const defPlz=()=>meta.defPlz??(SRC&&SRC.defPlz)??'';
 const defOrt=()=>meta.defOrt??(SRC&&SRC.defOrt)??'';
 function setDefault(k,v){meta[k]=v.trim();store(LS.meta,meta);
-  if(!F.name.value.trim()&&!editingId){F.plz.value=defPlz();F.ort.value=defOrt()}}
-setupSuggest(F.name,$('#sName'),'name');
+  if(formEmpty()&&!editingId){F.plz.value=defPlz();F.ort.value=defOrt()}}
+setupSuggest(F.vor,$('#sVor'),'name',nameQ);
+setupSuggest(F.nach,$('#sName'),'name',nameQ);
+setupSuggest(F.firma,$('#sFirma'),'name',nameQ);
 setupSuggest(F.strasse,$('#sStrasse'),'strasse');
 
 function setLinked(d){
@@ -455,7 +475,7 @@ function setLinked(d){
   if(vorjahr!=null)chip.textContent=`Vorjahr: ${eur(vorjahr)} übernehmen`;
 }
 function fillFromDonor(d){
-  setAnrede(d.anrede||'');F.name.value=d.name;F.strasse.value=d.strasse;F.plz.value=d.plz||defPlz();F.ort.value=d.ort||defOrt();
+  setAnrede(d.anrede||'');F.vor.value=d.vorname||'';F.nach.value=d.nachname||'';F.firma.value=d.firma||'';F.strasse.value=d.strasse;F.plz.value=d.plz||defPlz();F.ort.value=d.ort||defOrt();
   F.besch.checked=true;setLinked(d);
   const r=recordedFor(d.id);
   if(r)toast(`Achtung: ${d.name} wurde schon um ${hhmm(r.zeit)} erfasst (${eur(r.betrag)})`,true);
@@ -475,26 +495,27 @@ $('#vorjahrChip').onclick=()=>{if(vorjahr!=null){F.betrag.value=fmt(vorjahr);F.b
 $('#unlink').onclick=()=>setLinked(null);
 
 function resetForm(){
-  for(const k of ['name','strasse','plz','betrag','bem'])F[k].value='';
+  for(const k of ['vor','nach','firma','strasse','plz','betrag'])F[k].value='';
   F.plz.value=defPlz();F.ort.value=defOrt();F.besch.checked=true;setLinked(null);setAnrede('');
   editingId='';$('#editBanner').style.display='none';$('#btnConfirm').textContent='Bestätigen';
 }
-$('#btnClear').onclick=()=>{resetForm();F.name.focus()};
+$('#btnClear').onclick=()=>{resetForm();window.scrollTo(0,0);F.vor.focus()};
 $('#cancelEdit').onclick=()=>{resetForm()};
 
 $('#btnConfirm').onclick=()=>{
-  const name=F.name.value.trim(),betrag=parseAmount(F.betrag.value);
-  if(!name){toast('Bitte einen Namen eintragen',true);F.name.focus();return}
+  const vorname=F.vor.value.trim(),nachname=F.nach.value.trim(),firma=F.firma.value.trim();
+  const name=dispName(vorname,nachname,firma),betrag=parseAmount(F.betrag.value);
+  if(!name){toast('Bitte Name oder Firma eintragen',true);F.nach.focus();return}
   if(!(betrag>0)){toast('Bitte einen gültigen Betrag eintragen',true);F.betrag.focus();return}
   if(!kassierer){const k=prompt('Bitte einmalig deinen Namen als Kassierer eingeben:');if(!k||!k.trim())return;setKassierer(k.trim())}
   if(linkedId){const r=recordedFor(linkedId);if(r&&!confirm(`${name} wurde bereits um ${hhmm(r.zeit)} mit ${eur(r.betrag)} erfasst.\nTrotzdem zusätzlich speichern?`))return}
   const old=editingId?entries.find(e=>e.id===editingId):null;
-  const e={id:old?old.id:uid(),stammId:linkedId,anrede:getAnrede(),name,strasse:F.strasse.value.trim(),plz:F.plz.value.trim(),ort:F.ort.value.trim(),
-    betrag,bescheinigung:F.besch.checked,bemerkung:F.bem.value.trim(),kassierer:old?old.kassierer:kassierer,zeit:old?old.zeit:new Date().toISOString()};
+  const e={id:old?old.id:uid(),stammId:linkedId,anrede:getAnrede(),name,vorname,nachname,firma,strasse:F.strasse.value.trim(),plz:F.plz.value.trim(),ort:F.ort.value.trim(),
+    betrag,bescheinigung:F.besch.checked,bemerkung:old?(old.bemerkung||''):'',kassierer:old?old.kassierer:kassierer,zeit:old?old.zeit:new Date().toISOString()};
   if(old)entries[entries.indexOf(old)]=e;else entries.push(e);
   store(LS.entries,entries);
   toast(`${old?'Geändert':'Gespeichert'}: ${name} – ${eur(betrag)}`);
-  resetForm();renderAll();window.scrollTo(0,0);F.name.focus();
+  resetForm();renderAll();window.scrollTo(0,0);F.vor.focus();
 };
 
 /* ---------- Liste ---------- */
@@ -532,7 +553,7 @@ setInterval(renderBackup,60000);
 $('#entryList').addEventListener('click',ev=>{
   const ed=ev.target.closest('[data-edit]'),dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;
-    resetForm();editingId=e.id;setAnrede(e.anrede||'');F.name.value=e.name;F.strasse.value=e.strasse;F.plz.value=e.plz;F.ort.value=e.ort;F.betrag.value=fmt(e.betrag);F.besch.checked=e.bescheinigung;F.bem.value=e.bemerkung||'';
+    resetForm();editingId=e.id;ensureParts(e);setAnrede(e.anrede||'');F.vor.value=e.vorname||'';F.nach.value=e.nachname||'';F.firma.value=e.firma||'';F.strasse.value=e.strasse;F.plz.value=e.plz;F.ort.value=e.ort;F.betrag.value=fmt(e.betrag);F.besch.checked=e.bescheinigung;
     const d=e.stammId&&stamm.find(s=>s.id===e.stammId);if(d)setLinked(d);else linkedId=e.stammId||'';
     $('#editBanner').style.display='block';$('#btnConfirm').textContent='Änderung speichern';showTab('erfassen')}
   if(dl){const e=entries.find(x=>x.id===dl.dataset.del);if(e&&confirm(`Eintrag „${e.name} – ${eur(e.betrag)}“ wirklich löschen?`)){entries=entries.filter(x=>x!==e);store(LS.entries,entries);renderAll()}}
@@ -561,7 +582,7 @@ async function doMerge(){
     nFiles++;
     for(const r of rows.slice(1)){const g=k=>ix(k)>=0?String(r[ix(k)]??'').trim():'';
       const id=g('ID');if(!id||all.has(id))continue;
-      all.set(id,{id,stammId:g('StammID'),anrede:ix('Anrede')>=0?g('Anrede'):null,name:g('Name'),strasse:g('Strasse'),plz:g('PLZ'),ort:g('Ort'),betrag:parseAmount(g('Betrag')),
+      all.set(id,{id,stammId:g('StammID'),anrede:ix('Anrede')>=0?g('Anrede'):null,name:g('Name'),...(ix('Nachname')>=0?{vorname:g('Vorname'),nachname:g('Nachname'),firma:g('Firma')}:{}),strasse:g('Strasse'),plz:g('PLZ'),ort:g('Ort'),betrag:parseAmount(g('Betrag')),
         bescheinigung:/^(ja|1|x|true)$/i.test(g('Bescheinigung')),bemerkung:g('Bemerkung'),kassierer:g('Kassierer'),zeitTxt:g('Zeitpunkt')})}
   }
   merged=[...all.values()];
@@ -585,7 +606,7 @@ async function doMerge(){
    ${merged.map(e=>`<tr class="${e._dup?'dup':''}"><td>${esc(e.name)}${e.bescheinigung?' 📄':''}</td><td>${esc(e.strasse)}</td><td class="num">${eur(e.betrag)}</td><td>${esc(e.kassierer)}</td></tr>`).join('')}</table></div>`
    :'<div class="empty">Keine Einträge gefunden.</div>');
   const b=$('#mergeDl');if(b)b.onclick=()=>downloadFile(`neujahrsblasen_gesamt_${today()}.csv`,
-    toCSV([[...EXPORT_HEAD,'Doppelt pruefen'],...merged.map(e=>[e.id,e.stammId,e.anrede??'',e.name,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,e.zeitTxt,e._dup?'ja':''])]));
+    toCSV([[...EXPORT_HEAD,'Doppelt pruefen'],...merged.map(e=>[e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,e.zeitTxt,e._dup?'ja':''])]));
   const m=$('#masterDl');if(m)m.onclick=()=>{
     const r=buildMaster($('#masterOnlyB').checked);
     downloadFile(`spenderliste_aktualisiert_${today()}.csv`,toCSV([r.headers,...r.rows]));
@@ -615,7 +636,8 @@ function buildMaster(onlyBesch){
   else{headers=['ID','Name','Strasse','PLZ','Ort','Betrag'];map={id:0,name:1,vorname:-1,nachname:-1,strasse:2,hausnr:-1,plz:3,ort:4,betrag:5}}
   if(map.betrag<0){headers.push('Betrag');map.betrag=headers.length-1}
   if((map.anrede??-1)<0&&merged.some(e=>e.anrede)){headers.push('Anrede');map.anrede=headers.length-1}
-  else if(/\b(19|20)\d\d\b/.test(headers[map.betrag]))headers[map.betrag]='Betrag letzte Spende';
+  if((map.firma??-1)<0&&merged.some(e=>e.firma)){headers.push('Firma');map.firma=headers.length-1}
+  if(/\b(19|20)\d\d\b/.test(headers[map.betrag]))headers[map.betrag]='Betrag letzte Spende';
   let li=headers.findIndex(h=>/^(letzte spende|eingang|eingangsdatum|datum)$/.test(norm(h)));if(li<0){headers.push('Letzte Spende');li=headers.length-1}
   const sc=headers.findIndex(h=>/schrift|buchstaben|worten/.test(norm(h)));
   const W=headers.length;
@@ -623,11 +645,12 @@ function buildMaster(onlyBesch){
   const setFields=(r,e,old)=>{
     if(map.anrede>=0&&e.anrede!=null&&(!old||e.anrede!==(old.anrede||'')))r[map.anrede]=e.anrede;
     if(!old||norm(e.name)!==norm(old.name)){
-      let nm=e.name;const fm=map.firma>=0&&nm.match(/^(.*?)\s*\(([^()]*)\)$/);
-      if(fm){nm=fm[1];r[map.firma]=fm[2]}
-      if(map.name>=0)r[map.name]=nm;
-      else if(map.vorname>=0&&map.nachname>=0){const [v,n]=splitName(nm);r[map.vorname]=v;r[map.nachname]=n}
-      else if(map.nachname>=0)r[map.nachname]=nm;else if(map.vorname>=0)r[map.vorname]=nm}
+      const v=e.vorname||'',n=e.nachname||'',f=e.firma||'';
+      if(map.vorname>=0)r[map.vorname]=v;
+      if(map.nachname>=0)r[map.nachname]=map.vorname>=0?n:[v,n].filter(Boolean).join(' ');
+      if(map.vorname<0&&map.nachname<0&&map.name>=0)r[map.name]=map.firma>=0?[v,n].filter(Boolean).join(' '):dispName(v,n,f);
+      if(map.firma>=0)r[map.firma]=f;
+    }
     if(map.strasse>=0&&e.strasse&&(!old||norm(e.strasse)!==norm(old.strasse))){
       if(map.hausnr>=0){const [s,n]=splitStreet(e.strasse);r[map.strasse]=s;r[map.hausnr]=n}else r[map.strasse]=e.strasse}
     if(map.plz>=0&&e.plz)r[map.plz]=e.plz;
@@ -640,6 +663,7 @@ function buildMaster(onlyBesch){
   const byId=new Map(stamm.map(d=>[d.id,d])),byKey=new Map(stamm.map(d=>[keyOf(d.name,d.strasse),d]));
   const hits=new Map(),news=new Map();
   const add=(m,k,e)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(e)};
+  merged.forEach(ensureParts);
   for(const e of merged){const d=(e.stammId&&byId.get(e.stammId))||byKey.get(keyOf(e.name,e.strasse));
     if(d)add(hits,d.id,e);else add(news,keyOf(e.name,e.strasse),e)}
   const latest=es=>[...es].sort((a,b)=>sortKey(a.zeitTxt).localeCompare(sortKey(b.zeitTxt))).pop();
@@ -691,7 +715,7 @@ function renderGen(){
 }
 function buildKassiererFile(){
   if(!stamm.length){toast('Zuerst eine Spenderliste laden',true);return null}
-  const donors=stamm.map(({id,name,anrede,strasse,plz,ort,betrag})=>({id,name,anrede:anrede||'',strasse,plz,ort,betrag}));
+  const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',strasse,plz,ort,betrag}));
   const payload={donors,created:new Date().toISOString(),defPlz:meta.defPlz||'',defOrt:meta.defOrt||''};
   const tag='<script id="embedded" type="application/json">'+JSON.stringify(payload).replace(/</g,'\\u003c')+'<\/script>';
   const html=PRISTINE.replace('</head>',tag+'</head>');
@@ -730,7 +754,7 @@ $('#encDl').onclick=async()=>{
   if(!(window.crypto&&crypto.subtle)){toast('Dieser Browser kann nicht verschlüsseln – bitte Chrome oder Firefox am PC nutzen',true);return}
   $('#encDl').disabled=true;$('#encInfo').textContent='Verschlüssele …';
   try{
-    const donors=stamm.map(({id,name,anrede,strasse,plz,ort,betrag})=>({id,name,anrede:anrede||'',strasse,plz,ort,betrag}));
+    const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',strasse,plz,ort,betrag}));
     const enc=await encryptPayload({donors,created:new Date().toISOString(),defPlz:meta.defPlz||'',defOrt:meta.defOrt||''},pw);
     const chk=await decryptPayload(enc,pw);if(chk.donors.length!==donors.length)throw new Error('Prüfung fehlgeschlagen');
     downloadFile('spender.json',JSON.stringify(enc),'application/json');
@@ -744,7 +768,7 @@ function applyHostPayload(pl,pw){
   stamm=pl.donors||[];SRC={created:pl.created,defPlz:pl.defPlz||'',defOrt:pl.defOrt||''};
   store(LH.stamm,stamm);store(LH.meta,SRC);if(pw!=null)store(LH.pw,pw);
   indexDonors();
-  if(!F.name.value.trim()&&!editingId){F.plz.value=defPlz();F.ort.value=defOrt()}
+  if(formEmpty()&&!editingId){F.plz.value=defPlz();F.ort.value=defOrt()}
   $('#e_dp').value=defPlz();$('#e_do').value=defOrt();
   renderAll();
 }
@@ -777,7 +801,7 @@ $('#btnHostForget').onclick=()=>{
   stamm=[];SRC=null;indexDonors();renderAll();toast('Entfernt');
 };
 function renderAll(){renderHeader();renderStamm();renderList()}
-function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===t));window.scrollTo(0,0)}
+function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===t));$('#actionBar').style.display=t==='erfassen'?'':'none';window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 $('#e_k1').value=kassierer;$('#e_dp').value=defPlz();$('#e_do').value=defOrt();F.plz.value=defPlz();F.ort.value=defOrt();
