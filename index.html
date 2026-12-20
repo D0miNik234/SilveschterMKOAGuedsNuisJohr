@@ -9,19 +9,20 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Neujahrsblasen">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--muted:#66706b;--line:#d9ddd8;--accent:#1f6f5c;--warn:#a14a04;--warn-bg:#fdf0c8;--danger:#b42318;--ok-bg:#e3f1ec}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;padding:10px 14px 0}
+header{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
 header h1{font-size:17px;margin:0 0 6px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
 header h1 small{font-weight:400;opacity:.85;font-size:13px;align-self:center;text-align:right}
 nav{display:flex;gap:4px}
 nav button{flex:1;background:transparent;border:0;color:#fff;opacity:.75;padding:10px 4px 11px;font:inherit;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
 nav button.active{opacity:1;border-bottom-color:#fff;font-weight:600}
-main{max-width:640px;margin:0 auto;padding:14px 12px 90px}
+main{max-width:640px;margin:0 auto;padding:14px calc(12px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 section{display:none}
 section.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -66,10 +67,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .entry:last-child{border-bottom:0}
 .entry .amt{font-weight:700;white-space:nowrap;text-align:right}
 .entry .acts{display:flex;gap:6px;margin-top:6px}
-#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:flex-start;justify-content:center;padding:60px 16px}
+#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 16px 16px}
 #lock.show{display:flex}
 #lock .card{max-width:420px;width:100%}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1d2421;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2421;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.err{background:var(--danger)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -112,8 +113,8 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
     <div class="linked" id="linked"><span id="linkedTxt"></span><button class="btn mini" id="unlink" type="button">Verknüpfung lösen</button></div>
 
     <div class="field">
-      <label for="fName">Name</label>
-      <input type="text" id="fName" autocomplete="off" autocapitalize="words" placeholder="Name tippen…">
+      <label for="e_n1">N​ame</label>
+      <input type="text" id="e_n1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words" placeholder="N​ame tippen…">
       <div class="suggest" id="sName"></div>
     </div>
     <div class="field">
@@ -121,23 +122,23 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
       <div class="seg" id="anredeSeg">
         <button type="button" data-a="Herr">Herr</button><button type="button" data-a="Frau">Frau</button><button type="button" data-a="Frau &amp; Herr">Frau &amp; Herr</button><button type="button" data-a="Familie">Familie</button><button type="button" data-a="*">Eigene…</button>
       </div>
-      <input type="text" id="fAnredeEigen" autocomplete="off" placeholder="z. B. Eheleute, Dr., Firma – oder leer lassen">
+      <input type="text" id="fAnredeEigen" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="z. B. Eheleute, Dr., Firma – oder leer lassen">
     </div>
     <div class="field">
-      <label for="fStrasse">Straße und Hausnummer</label>
-      <input type="text" id="fStrasse" autocomplete="off" autocapitalize="words" placeholder="Straße tippen…">
+      <label for="e_s1">Str​aße und Hausn​ummer</label>
+      <input type="text" id="e_s1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words" placeholder="Str​aße tippen…">
       <div class="suggest" id="sStrasse"></div>
     </div>
     <div class="row">
-      <div class="field small"><label for="fPlz">PLZ</label><input type="text" id="fPlz" inputmode="numeric" autocomplete="off"></div>
-      <div class="field"><label for="fOrt">Ort</label><input type="text" id="fOrt" autocomplete="off" autocapitalize="words"></div>
+      <div class="field small"><label for="e_p1">P​LZ</label><input type="text" id="e_p1" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true"></div>
+      <div class="field"><label for="e_o1">O​rt</label><input type="text" id="e_o1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words"></div>
     </div>
     <div class="field">
       <label for="fBetrag">Betrag in €</label>
-      <input type="text" id="fBetrag" inputmode="decimal" autocomplete="off" placeholder="z. B. 20">
+      <input type="text" id="fBetrag" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="z. B. 20">
       <button type="button" class="chip" id="vorjahrChip"></button>
     </div>
-    <label class="check"><input type="checkbox" id="fBesch"> Spendenbescheinigung gewünscht</label>
+    <label class="check"><input type="checkbox" id="fBesch" checked> Spendenbescheinigung gewünscht</label>
     <div class="field">
       <label for="fBem">Bemerkung (optional)</label>
       <textarea id="fBem" rows="2"></textarea>
@@ -171,16 +172,16 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
   <div class="card">
     <h2>Kassierer</h2>
     <div class="field" style="margin-bottom:0">
-      <label for="kassName">Dein Name (steht bei jedem Eintrag und im Dateinamen)</label>
-      <input type="text" id="kassName" autocomplete="off" autocapitalize="words">
+      <label for="e_k1">Dein N​ame (steht bei jedem Eintrag und im Dateinamen)</label>
+      <input type="text" id="e_k1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words">
     </div>
   </div>
 
   <div class="card">
     <h2>Vorbelegung beim Erfassen</h2>
     <div class="row">
-      <div class="field small" style="margin-bottom:0"><label for="defPlz">PLZ</label><input type="text" id="defPlz" inputmode="numeric" autocomplete="off"></div>
-      <div class="field" style="margin-bottom:0"><label for="defOrt">Ort</label><input type="text" id="defOrt" autocomplete="off" autocapitalize="words"></div>
+      <div class="field small" style="margin-bottom:0"><label for="e_dp">P​LZ</label><input type="text" id="e_dp" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true"></div>
+      <div class="field" style="margin-bottom:0"><label for="e_do">O​rt</label><input type="text" id="e_do" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words"></div>
     </div>
     <p class="hint">Wird bei jedem neuen Eintrag automatisch eingetragen und lässt sich im Formular überschreiben. Steckt auch in der Kassierer-Datei.</p>
   </div>
@@ -235,7 +236,7 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
 <div id="lock"><div class="card">
   <h2>Spenderliste entsperren</h2>
   <p class="sub" id="lockTxt" style="margin-top:0">Bitte das Passwort eingeben, das du vom Verein bekommen hast. Das ist nur einmal pro Handy nötig.</p>
-  <form id="lockForm" autocomplete="off">
+  <form id="lockForm" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true">
     <div class="field"><input type="password" id="lockPw" placeholder="Passwort" autocomplete="current-password"></div>
     <button class="btn primary big" type="submit" id="lockBtn">Entsperren</button>
   </form>
@@ -436,7 +437,7 @@ function setupSuggest(input,box,kind){
 }
 
 /* ---------- Formular ---------- */
-const F={name:$('#fName'),strasse:$('#fStrasse'),plz:$('#fPlz'),ort:$('#fOrt'),betrag:$('#fBetrag'),besch:$('#fBesch'),bem:$('#fBem')};
+const F={name:$('#e_n1'),strasse:$('#e_s1'),plz:$('#e_p1'),ort:$('#e_o1'),betrag:$('#fBetrag'),besch:$('#fBesch'),bem:$('#fBem')};
 let linkedId='',editingId='',vorjahr=null;
 const defPlz=()=>meta.defPlz??(SRC&&SRC.defPlz)??'';
 const defOrt=()=>meta.defOrt??(SRC&&SRC.defOrt)??'';
@@ -475,7 +476,7 @@ $('#unlink').onclick=()=>setLinked(null);
 
 function resetForm(){
   for(const k of ['name','strasse','plz','betrag','bem'])F[k].value='';
-  F.plz.value=defPlz();F.ort.value=defOrt();F.besch.checked=false;setLinked(null);setAnrede('');
+  F.plz.value=defPlz();F.ort.value=defOrt();F.besch.checked=true;setLinked(null);setAnrede('');
   editingId='';$('#editBanner').style.display='none';$('#btnConfirm').textContent='Bestätigen';
 }
 $('#btnClear').onclick=()=>{resetForm();F.name.focus()};
@@ -664,10 +665,10 @@ function buildMaster(onlyBesch){
 $('#mergeFiles').onchange=doMerge;$('#mergeOwn').onchange=doMerge;
 
 /* ---------- Sonstiges ---------- */
-function setKassierer(k){kassierer=k;store(LS.kass,k);$('#kassName').value=k;renderHeader()}
-$('#kassName').onchange=e=>setKassierer(e.target.value.trim());
-$('#defPlz').onchange=e=>setDefault('defPlz',e.target.value);
-$('#defOrt').onchange=e=>setDefault('defOrt',e.target.value);
+function setKassierer(k){kassierer=k;store(LS.kass,k);$('#e_k1').value=k;renderHeader()}
+$('#e_k1').onchange=e=>setKassierer(e.target.value.trim());
+$('#e_dp').onchange=e=>setDefault('defPlz',e.target.value);
+$('#e_do').onchange=e=>setDefault('defOrt',e.target.value);
 $('#btnWipe').onclick=()=>{
   if(!entries.length)return;
   if(!confirm(`Alle ${entries.length} Erfassungen auf diesem Handy löschen?`))return;
@@ -744,7 +745,7 @@ function applyHostPayload(pl,pw){
   store(LH.stamm,stamm);store(LH.meta,SRC);if(pw!=null)store(LH.pw,pw);
   indexDonors();
   if(!F.name.value.trim()&&!editingId){F.plz.value=defPlz();F.ort.value=defOrt()}
-  $('#defPlz').value=defPlz();$('#defOrt').value=defOrt();
+  $('#e_dp').value=defPlz();$('#e_do').value=defOrt();
   renderAll();
 }
 let pendingEnc=null;
@@ -779,7 +780,7 @@ function renderAll(){renderHeader();renderStamm();renderList()}
 function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===t));window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
-$('#kassName').value=kassierer;$('#defPlz').value=defPlz();$('#defOrt').value=defOrt();F.plz.value=defPlz();F.ort.value=defOrt();
+$('#e_k1').value=kassierer;$('#e_dp').value=defPlz();$('#e_do').value=defOrt();F.plz.value=defPlz();F.ort.value=defOrt();
 renderAll();renderGen();
 if(HOSTED)hostInit();
 </script>
