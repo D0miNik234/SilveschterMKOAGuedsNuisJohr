@@ -75,6 +75,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 #lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 16px 16px}
 #lock.show{display:flex}
 #lock .card{max-width:420px;width:100%}
+#dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px}
+#dlg.show{display:flex}
+#dlg .box{background:#fff;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#dlgMsg{margin:0 0 14px;white-space:pre-line;font-size:16px}
+#dlg .btns{justify-content:flex-end;margin-top:14px}
+.btn.dangerfill{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2421;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.err{background:var(--danger)}
@@ -239,6 +245,7 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
 </main>
 
 <div id="actionBar"><div class="inner"><button class="btn" id="btnClear" type="button">Leeren</button><button class="btn primary" id="btnConfirm" type="button">Bestätigen</button></div></div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dlgMsg"></p><input type="text" id="dlgIn" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words"><div class="btns"><button class="btn" id="dlgCancel" type="button">Abbrechen</button><button class="btn primary" id="dlgOk" type="button">OK</button></div></div></div>
 <div id="lock"><div class="card">
   <h2>Spenderliste entsperren</h2>
   <p class="sub" id="lockTxt" style="margin-top:0">Bitte das Passwort eingeben, das du vom Verein bekommen hast. Das ist nur einmal pro Handy nötig.</p>
@@ -297,6 +304,18 @@ function fmtTime(iso){const d=new Date(iso);if(isNaN(d))return iso||'';return `$
 function hhmm(iso){const d=new Date(iso);return isNaN(d)?'':`${pad(d.getHours())}:${pad(d.getMinutes())}`}
 function today(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 function slug(s){return norm(s).replace(/ /g,'-')||'kassierer'}
+/* eigene Rückfrage statt confirm()/prompt() – funktioniert auch in der iPhone-App vom Home-Bildschirm */
+function ask(msg,o={}){return new Promise(res=>{
+  const d=$('#dlg'),inp=$('#dlgIn'),ok=$('#dlgOk'),cc=$('#dlgCancel'),isIn=o.input!=null;
+  $('#dlgMsg').textContent=msg;ok.textContent=o.ok||'OK';cc.textContent=o.cancel||'Abbrechen';
+  ok.className='btn '+(o.danger?'dangerfill':'primary');cc.style.display=o.single?'none':'';
+  inp.style.display=isIn?'':'none';inp.value=isIn?o.input:'';
+  d.classList.add('show');setTimeout(()=>(isIn?inp:ok).focus(),30);
+  const done=v=>{d.classList.remove('show');ok.onclick=cc.onclick=inp.onkeydown=null;res(v)};
+  ok.onclick=()=>done(isIn?inp.value:true);
+  cc.onclick=()=>done(isIn?null:false);
+  inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value)};
+})}
 let toastT;function toast(msg,err){const t=$('#toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),err?4000:2200)}
 
 /* ---------- CSV ---------- */
@@ -387,9 +406,9 @@ function renderMapping(){
     <div class="btns" style="margin-top:12px"><button class="btn primary" id="mapOk" type="button"${n?'':' disabled'}>${n} Spender übernehmen</button><button class="btn" id="mapCancel" type="button">Abbrechen</button></div>
   </div>`;
   box.querySelectorAll('select').forEach(s=>s.onchange=()=>{pending.map[s.dataset.k]=+s.value;renderMapping()});
-  $('#mapOk').onclick=()=>{
+  $('#mapOk').onclick=async()=>{
     const list=pending.rows.map(r=>buildDonor(r,pending.map)).filter(Boolean);
-    if(stamm.length&&!confirm(`Die bisherige Spenderliste (${stamm.length} Einträge) wird ersetzt. Fortfahren?`))return;
+    if(stamm.length&&!(await ask(`Die bisherige Spenderliste (${stamm.length} Einträge) wird ersetzt. Fortfahren?`,{ok:'Ersetzen'})))return;
     const seen=new Map();for(const d of list){let id=d.id,i=2;while(seen.has(id))id=d.id+'-'+(i++);d.id=id;seen.set(id,1)}
     stamm=list;meta.stammHeaders=pending.headers;meta.stammMap={...pending.map};meta.stammFile=pending.file;meta.stammDate=new Date().toISOString();store(LS.meta,meta);
     pending=null;$('#stammFile').value='';saveStamm();toast(`${list.length} Spender geladen`);
@@ -403,8 +422,8 @@ $('#stammFile').onchange=async e=>{
   const headers=rows[0].map(h=>h.trim());
   pending={headers,rows:rows.slice(1),file:f.name,map:guessMap(headers)};renderMapping();
 };
-$('#btnDemo').onclick=()=>{
-  if(stamm.length&&!confirm('Bisherige Spenderliste durch Beispieldaten ersetzen?'))return;
+$('#btnDemo').onclick=async()=>{
+  if(stamm.length&&!(await ask('Bisherige Spenderliste durch Beispieldaten ersetzen?',{ok:'Ersetzen'})))return;
   const vn=['Anna','Bernd','Carla','Dieter','Elke','Frank','Gisela','Heinz','Ingrid','Jürgen','Karin','Lothar','Monika','Norbert','Olga','Peter','Renate','Stefan','Tanja','Uwe','Vera','Walter','Yvonne','Zoran'];
   const nn=['Becker','Müller','Schäfer','Wagner','Hoffmann','Krämer','Schulz','Meißner','Fischer','Lehmann','Weber','Koch'];
   const st=['Hauptstraße','Kirchweg','Am Sportplatz','Lindenstr.','Mühlenweg','Schulstraße'];
@@ -412,7 +431,7 @@ $('#btnDemo').onclick=()=>{
   stamm=vn.map((v,i)=>{const d={name:v+' '+nn[(i*5)%nn.length],strasse:st[i%st.length]+' '+(i*3%17+1),plz:'12345',ort:'Musterdorf',betrag:bt[(i*7)%bt.length]};d.id=hash(norm(d.name)+'|'+norm(d.strasse)+'|'+d.plz);return d});
   delete meta.stammHeaders;delete meta.stammMap;meta.stammFile='Beispieldaten';meta.stammDate=new Date().toISOString();store(LS.meta,meta);saveStamm();toast('Beispieldaten geladen');
 };
-$('#btnStammDel').onclick=()=>{if(!stamm.length)return;if(confirm('Spenderliste von diesem Handy entfernen? Erfassungen bleiben erhalten.')){stamm=[];delete meta.stammFile;store(LS.meta,meta);saveStamm()}};
+$('#btnStammDel').onclick=async()=>{if(!stamm.length){toast('Keine Spenderliste geladen');return}if(await ask('Spenderliste entfernen? Erfassungen bleiben erhalten.',{ok:'Entfernen',danger:true})){stamm=[];delete meta.stammFile;store(LS.meta,meta);saveStamm()}};
 
 /* ---------- Suche / Vorschläge ---------- */
 function search(q,kind){
@@ -513,13 +532,13 @@ function resetForm(){
 $('#btnClear').onclick=()=>{resetForm();window.scrollTo(0,0);F.vor.focus()};
 $('#cancelEdit').onclick=()=>{resetForm()};
 
-$('#btnConfirm').onclick=()=>{
+$('#btnConfirm').onclick=async()=>{
   const vorname=F.vor.value.trim(),nachname=F.nach.value.trim(),firma=F.firma.value.trim();
   const name=dispName(vorname,nachname,firma),betrag=parseAmount(F.betrag.value);
   if(!name){toast('Bitte Name oder Firma eintragen',true);F.nach.focus();return}
   if(!(betrag>0)){toast('Bitte einen gültigen Betrag eintragen',true);F.betrag.focus();return}
-  if(!kassierer){const k=prompt('Bitte einmalig deinen Namen als Kassierer eingeben:');if(!k||!k.trim())return;setKassierer(k.trim())}
-  if(linkedId){const r=recordedFor(linkedId);if(r&&!confirm(`${name} wurde bereits um ${hhmm(r.zeit)} mit ${eur(r.betrag)} erfasst.\nTrotzdem zusätzlich speichern?`))return}
+  if(!kassierer){const k=await ask('Bitte einmalig deinen Namen als Kassierer eingeben:',{input:'',ok:'Speichern'});if(!k||!k.trim())return;setKassierer(k.trim())}
+  if(linkedId){const r=recordedFor(linkedId);if(r&&!(await ask(`${name} wurde bereits um ${hhmm(r.zeit)} Uhr mit ${eur(r.betrag)} erfasst.\nTrotzdem zusätzlich speichern?`,{ok:'Trotzdem speichern'})))return}
   const old=editingId?entries.find(e=>e.id===editingId):null;
   const e={id:old?old.id:uid(),stammId:linkedId,anrede:getAnrede(),name,vorname,nachname,firma,strasse:F.strasse.value.trim(),plz:F.plz.value.trim(),ort:F.ort.value.trim(),
     betrag,bescheinigung:F.besch.checked,bemerkung:old?(old.bemerkung||''):'',kassierer:old?old.kassierer:kassierer,zeit:old?old.zeit:new Date().toISOString()};
@@ -561,13 +580,13 @@ function renderBackup(){
 $('#backupNow').onclick=()=>showTab('liste');
 $('#backupLater').onclick=()=>{meta.exportDismissed=new Date().toISOString();store(LS.meta,meta);renderBackup()};
 setInterval(renderBackup,60000);
-$('#entryList').addEventListener('click',ev=>{
+$('#entryList').addEventListener('click',async ev=>{
   const ed=ev.target.closest('[data-edit]'),dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;
     resetForm();editingId=e.id;ensureParts(e);setAnrede(e.anrede||'');F.vor.value=e.vorname||'';F.nach.value=e.nachname||'';F.firma.value=e.firma||'';F.strasse.value=e.strasse;F.plz.value=e.plz;F.ort.value=e.ort;F.betrag.value=fmt(e.betrag);F.besch.checked=e.bescheinigung;
     const d=e.stammId&&stamm.find(s=>s.id===e.stammId);if(d)setLinked(d);else linkedId=e.stammId||'';
     $('#editBanner').style.display='block';$('#btnConfirm').textContent='Änderung speichern';showTab('erfassen')}
-  if(dl){const e=entries.find(x=>x.id===dl.dataset.del);if(e&&confirm(`Eintrag „${e.name} – ${eur(e.betrag)}“ wirklich löschen?`)){entries=entries.filter(x=>x!==e);store(LS.entries,entries);renderAll()}}
+  if(dl){const e=entries.find(x=>x.id===dl.dataset.del);if(e&&(await ask(`Eintrag „${e.name} – ${eur(e.betrag)}“ wirklich löschen?`,{ok:'Löschen',danger:true}))){entries=entries.filter(x=>x!==e);store(LS.entries,entries);renderAll()}}
 });
 
 function exportName(){return `neujahrsblasen_${slug(kassierer)}_${today()}.csv`}
@@ -704,10 +723,14 @@ function setKassierer(k){kassierer=k;store(LS.kass,k);$('#e_k1').value=k;renderH
 $('#e_k1').onchange=e=>setKassierer(e.target.value.trim());
 $('#e_dp').onchange=e=>setDefault('defPlz',e.target.value);
 $('#e_do').onchange=e=>setDefault('defOrt',e.target.value);
-$('#btnWipe').onclick=()=>{
-  if(!entries.length)return;
-  if(!confirm(`Alle ${entries.length} Erfassungen auf diesem Handy löschen?`))return;
-  if(!confirm('Wirklich? Das lässt sich nicht rückgängig machen. Sind die Daten exportiert?'))return;
+$('#btnWipe').onclick=async()=>{
+  if(!entries.length){await ask('Auf diesem Handy sind keine Erfassungen gespeichert – es gibt nichts zu löschen.',{single:true});return}
+  const last=meta.lastExport?new Date(meta.lastExport).getTime():0,offen=entries.filter(e=>new Date(e.zeit).getTime()>last).length;
+  const n=entries.length,one=n===1;
+  const frage=one?'Die 1 Erfassung auf diesem Handy löschen?':`Alle ${n} Erfassungen auf diesem Handy löschen?`;
+  const warn=offen?(one?'\n\n⚠️ Sie wurde noch NICHT exportiert!':`\n\n⚠️ ${offen} davon wurde${offen===1?'':'n'} noch NICHT exportiert!`):(one?'\n\nSie wurde bereits exportiert.':'\n\nAlle wurden bereits exportiert.');
+  if(!(await ask(frage+warn,{ok:'Weiter',danger:true})))return;
+  if(!(await ask('Wirklich löschen? Das lässt sich nicht rückgängig machen.',{ok:'Endgültig löschen',danger:true})))return;
   entries=[];store(LS.entries,entries);delete meta.lastExport;store(LS.meta,meta);renderAll();toast('Erfassungen gelöscht');
 };
 function renderHeader(){$('#hdrKass').textContent=kassierer?'Kassierer: '+kassierer:'Kassierer: –'}
@@ -806,8 +829,8 @@ async function hostInit(){
   if(stamm.length)$('#lockTxt').textContent='Es gibt eine neue Spenderliste mit neuem Passwort. Bitte das neue Passwort eingeben.';
   showLock();
 }
-$('#btnHostForget').onclick=()=>{
-  if(!confirm('Spenderliste und gespeichertes Passwort von diesem Handy entfernen? Deine Erfassungen bleiben erhalten.'))return;
+$('#btnHostForget').onclick=async()=>{
+  if(!(await ask('Spenderliste und gespeichertes Passwort von diesem Handy entfernen? Deine Erfassungen bleiben erhalten.',{ok:'Entfernen',danger:true})))return;
   [LH.stamm,LH.pw,LH.meta].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   stamm=[];SRC=null;indexDonors();renderAll();toast('Entfernt');
 };
