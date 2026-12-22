@@ -276,10 +276,10 @@ if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().cat
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const coll=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
-function norm(s){
+function norm(s,isQuery){
   return String(s||'').toLowerCase()
     .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
-    .replace(/str\./g,'strasse ').replace(/str(\s|$)/g,'strasse$1')
+    .replace(/str\./g,'strasse ').replace(isQuery?/str(\s)/g:/str(\s|$)/g,'strasse$1')
     .replace(/[^a-z0-9]+/g,' ').trim();
 }
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'S'+(h>>>0).toString(36)}
@@ -416,15 +416,26 @@ $('#btnStammDel').onclick=()=>{if(!stamm.length)return;if(confirm('Spenderliste 
 
 /* ---------- Suche / Vorschläge ---------- */
 function search(q,kind){
-  const toks=norm(q).split(' ').filter(Boolean);if(!toks.length)return[];
+  // jedes getippte Wort muss der Anfang eines Wortes sein („mü“ findet Müller, aber nicht Lemüller)
+  const toks=norm(q,true).split(' ').filter(Boolean);if(!toks.length)return[];
   const key=kind==='name'?'_n':'_s',res=[];
-  for(const d of stamm){const hay=d[key],words=hay.split(' ');
-    if(toks.every(t=>/^\d/.test(t)?words.some(w=>w.startsWith(t)):hay.includes(t)))res.push(d)}
+  for(const d of stamm){const words=d[key].split(' ');
+    if(toks.every(t=>words.some(w=>w.startsWith(t))))res.push(d)}
   const disp=kind==='name'?'name':'strasse';
   res.sort((a,b)=>((a[key].startsWith(toks[0])?0:1)-(b[key].startsWith(toks[0])?0:1))||coll.compare(a[disp],b[disp]));
   return res.slice(0,40);
 }
 function recordedFor(id){return entries.find(e=>e.stammId===id&&e.id!==editingId)}
+/* Vorschlagsliste nur so hoch machen, dass sie nicht unter der Leiste unten (oder der Tastatur) verschwindet */
+function fitBox(box){
+  const vv=window.visualViewport,vBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const bar=$('#actionBar'),barTop=bar&&bar.style.display!=='none'?bar.getBoundingClientRect().top:Infinity;
+  const limit=()=>Math.min(vBottom,barTop)-box.getBoundingClientRect().top-8;
+  let avail=limit();
+  if(avail<180){window.scrollBy(0,180-avail);avail=limit()}
+  box.style.maxHeight=Math.max(110,Math.min(340,avail))+'px';
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>document.querySelectorAll('.suggest.open').forEach(fitBox));
 function setupSuggest(input,box,kind,getQ){
   getQ=getQ||(()=>input.value);
   let items=[],hl=-1;
@@ -436,7 +447,7 @@ function setupSuggest(input,box,kind,getQ){
       return kind==='name'
         ?`<div class="sug${i===hl?' hl':''}" data-i="${i}"><b>${esc(d.name)}</b>${badge}<div class="sub">${esc(d.strasse)}${d.strasse&&ort?', ':''}${ort}</div></div>`
         :`<div class="sug${i===hl?' hl':''}" data-i="${i}"><b>${esc(d.strasse)}</b> – ${esc(d.name)}${badge}<div class="sub">${ort}</div></div>`}).join('');
-    box.classList.add('open');
+    box.classList.add('open');fitBox(box);
   };
   input.addEventListener('input',()=>{const q=getQ();items=input.value.trim().length>=2||q.trim().length>=3?search(q,kind):[];hl=-1;render()});
   input.addEventListener('focus',()=>{const q=getQ();if(input.value.trim().length>=2&&!linkedId){items=search(q,kind);render()}});
@@ -491,7 +502,7 @@ function getAnrede(){return anredeSel==='*'?$('#fAnredeEigen').value.trim():anre
 function renderAnrede(){document.querySelectorAll('#anredeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.a===anredeSel));$('#fAnredeEigen').classList.toggle('show',anredeSel==='*')}
 $('#anredeSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   anredeSel=anredeSel===b.dataset.a?'':b.dataset.a;renderAnrede();if(anredeSel==='*')$('#fAnredeEigen').focus()});
-$('#vorjahrChip').onclick=()=>{if(vorjahr!=null){F.betrag.value=fmt(vorjahr);F.betrag.focus()}};
+$('#vorjahrChip').onclick=()=>{if(vorjahr!=null){F.betrag.value=fmt(vorjahr);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}};
 $('#unlink').onclick=()=>setLinked(null);
 
 function resetForm(){
