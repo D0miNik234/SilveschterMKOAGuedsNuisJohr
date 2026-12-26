@@ -153,6 +153,10 @@ input[type=file]{font-size:15px;max-width:100%;margin-bottom:10px}
       <div class="field"><label for="e_o1">O​rt</label><input type="text" id="e_o1" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" autocapitalize="words"></div>
     </div>
     <div class="field">
+      <label for="e_m1">E​-M​ail (optional)</label>
+      <input type="text" id="e_m1" inputmode="email" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true">
+    </div>
+    <div class="field">
       <label for="fBetrag">Betrag in €</label>
       <input type="text" id="fBetrag" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="z. B. 20">
       <button type="button" class="chip" id="vorjahrChip"></button>
@@ -336,8 +340,8 @@ function parseCSV(text){
 }
 async function readText(file){const buf=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}}
 function toCSV(rows){return '\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')}
-const EXPORT_HEAD=['ID','StammID','Anrede','Name','Vorname','Nachname','Firma','Strasse','PLZ','Ort','Betrag','Bescheinigung','Bemerkung','Kassierer','Zeitpunkt'];
-function entryRow(e){ensureParts(e);return [e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,fmtTime(e.zeit)]}
+const EXPORT_HEAD=['ID','StammID','Anrede','Name','Vorname','Nachname','Firma','Strasse','PLZ','Ort','Email','Betrag','Bescheinigung','Bemerkung','Kassierer','Zeitpunkt'];
+function entryRow(e){ensureParts(e);return [e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,e.email??'',fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,fmtTime(e.zeit)]}
 function downloadFile(name,content,type){
   const blob=new Blob([content],{type:type||'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
@@ -349,11 +353,12 @@ function indexDonors(){for(const d of stamm){ensureParts(d);d._n=norm(d.name);d.
 indexDonors();
 function saveStamm(){store(LS.stamm,stamm.map(({_n,_s,...r})=>r));indexDonors();renderAll();renderGen()}
 
-const TARGETS=[['id','Spender-Nr. / ID'],['firma','Firma'],['anrede','Anrede'],['name','Name (komplett)'],['vorname','Vorname'],['nachname','Nachname'],['strasse','Straße'],['hausnr','Hausnummer'],['plz','PLZ'],['ort','Ort'],['betrag','Betrag (Vorjahr)']];
+const TARGETS=[['id','Spender-Nr. / ID'],['firma','Firma'],['anrede','Anrede'],['name','Name (komplett)'],['vorname','Vorname'],['nachname','Nachname'],['strasse','Straße'],['hausnr','Hausnummer'],['plz','PLZ'],['ort','Ort'],['email','E-Mail'],['betrag','Betrag (Vorjahr)']];
 const GUESS={
   id:/^(stammid|id|lfd nr|spender ?nr|spendernummer|mitglieds? ?nr|mitgliedsnummer|kunden ?nr)$/,
   firma:/^(firma|firmenname|unternehmen)$/,
   anrede:/^(anrede|briefanrede)$/,
+  email:/^(e ?mail|email adresse|e mail adresse|mail)$/,
   name:/^(name|spender|spendername|name vorname|vorname name|nachname vorname)$/,
   vorname:/vorname/, nachname:/nachname|familienname|zuname/,
   strasse:/strasse|adresse|anschrift/, hausnr:/haus ?n|^hnr/,
@@ -388,7 +393,7 @@ function buildDonor(row,map){
   if(!name&&!strasse)return null;
   let plz=g('plz'),ort=g('ort');const b=parseAmount(g('betrag'));
   if(!plz){const m=ort.match(/^(\d{5})\s+(.+)$/);if(m){plz=m[1];ort=m[2]}} // „12345 Musterdorf“ in einer Spalte
-  return {id:g('id')||hash(norm(name)+'|'+norm(strasse)+'|'+plz),name,vorname,nachname,firma,anrede:g('anrede'),strasse,plz,ort,betrag:isNaN(b)?null:b,raw:row.map(x=>String(x??''))};
+  return {id:g('id')||hash(norm(name)+'|'+norm(strasse)+'|'+plz),name,vorname,nachname,firma,anrede:g('anrede'),email:g('email'),strasse,plz,ort,betrag:isNaN(b)?null:b,raw:row.map(x=>String(x??''))};
 }
 function renderMapping(){
   const box=$('#mapping');
@@ -483,7 +488,7 @@ function setupSuggest(input,box,kind,getQ){
 }
 
 /* ---------- Formular ---------- */
-const F={vor:$('#e_v1'),nach:$('#e_n1'),firma:$('#e_f1'),strasse:$('#e_s1'),plz:$('#e_p1'),ort:$('#e_o1'),betrag:$('#fBetrag'),besch:$('#fBesch')};
+const F={vor:$('#e_v1'),nach:$('#e_n1'),firma:$('#e_f1'),strasse:$('#e_s1'),plz:$('#e_p1'),ort:$('#e_o1'),email:$('#e_m1'),betrag:$('#fBetrag'),besch:$('#fBesch')};
 const formEmpty=()=>!F.vor.value.trim()&&!F.nach.value.trim()&&!F.firma.value.trim();
 const nameQ=()=>[F.vor.value,F.nach.value,F.firma.value].join(' ');
 let linkedId='',editingId='',vorjahr=null;
@@ -505,7 +510,7 @@ function setLinked(d){
   if(vorjahr!=null)chip.textContent=`Vorjahr: ${eur(vorjahr)} übernehmen`;
 }
 function fillFromDonor(d){
-  setAnrede(d.anrede||'');F.vor.value=d.vorname||'';F.nach.value=d.nachname||'';F.firma.value=d.firma||'';F.strasse.value=d.strasse;F.plz.value=d.plz||defPlz();F.ort.value=d.ort||defOrt();
+  setAnrede(d.anrede||'');F.vor.value=d.vorname||'';F.nach.value=d.nachname||'';F.firma.value=d.firma||'';F.strasse.value=d.strasse;F.plz.value=d.plz||defPlz();F.ort.value=d.ort||defOrt();F.email.value=d.email||'';
   F.besch.checked=true;setLinked(d);
   const r=recordedFor(d.id);
   if(r)toast(`Achtung: ${d.name} wurde schon um ${hhmm(r.zeit)} erfasst (${eur(r.betrag)})`,true);
@@ -525,7 +530,7 @@ $('#vorjahrChip').onclick=()=>{if(vorjahr!=null){F.betrag.value=fmt(vorjahr);if(
 $('#unlink').onclick=()=>setLinked(null);
 
 function resetForm(){
-  for(const k of ['vor','nach','firma','strasse','plz','betrag'])F[k].value='';
+  for(const k of ['vor','nach','firma','strasse','plz','email','betrag'])F[k].value='';
   F.plz.value=defPlz();F.ort.value=defOrt();F.besch.checked=true;setLinked(null);setAnrede('');
   editingId='';$('#editBanner').style.display='none';$('#btnConfirm').textContent='Bestätigen';
 }
@@ -537,10 +542,12 @@ $('#btnConfirm').onclick=async()=>{
   const name=dispName(vorname,nachname,firma),betrag=parseAmount(F.betrag.value);
   if(!name){toast('Bitte Name oder Firma eintragen',true);F.nach.focus();return}
   if(!(betrag>0)){toast('Bitte einen gültigen Betrag eintragen',true);F.betrag.focus();return}
+  const email=F.email.value.trim().replace(/\s+/g,'');
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Die E-Mail-Adresse sieht nicht vollständig aus',true);F.email.focus();return}
   if(!kassierer){const k=await ask('Bitte einmalig deinen Namen als Kassierer eingeben:',{input:'',ok:'Speichern'});if(!k||!k.trim())return;setKassierer(k.trim())}
   if(linkedId){const r=recordedFor(linkedId);if(r&&!(await ask(`${name} wurde bereits um ${hhmm(r.zeit)} Uhr mit ${eur(r.betrag)} erfasst.\nTrotzdem zusätzlich speichern?`,{ok:'Trotzdem speichern'})))return}
   const old=editingId?entries.find(e=>e.id===editingId):null;
-  const e={id:old?old.id:uid(),stammId:linkedId,anrede:getAnrede(),name,vorname,nachname,firma,strasse:F.strasse.value.trim(),plz:F.plz.value.trim(),ort:F.ort.value.trim(),
+  const e={id:old?old.id:uid(),stammId:linkedId,anrede:getAnrede(),name,vorname,nachname,firma,strasse:F.strasse.value.trim(),plz:F.plz.value.trim(),ort:F.ort.value.trim(),email,
     betrag,bescheinigung:F.besch.checked,bemerkung:old?(old.bemerkung||''):'',kassierer:old?old.kassierer:kassierer,zeit:old?old.zeit:new Date().toISOString()};
   if(old)entries[entries.indexOf(old)]=e;else entries.push(e);
   store(LS.entries,entries);
@@ -583,7 +590,7 @@ setInterval(renderBackup,60000);
 $('#entryList').addEventListener('click',async ev=>{
   const ed=ev.target.closest('[data-edit]'),dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;
-    resetForm();editingId=e.id;ensureParts(e);setAnrede(e.anrede||'');F.vor.value=e.vorname||'';F.nach.value=e.nachname||'';F.firma.value=e.firma||'';F.strasse.value=e.strasse;F.plz.value=e.plz;F.ort.value=e.ort;F.betrag.value=fmt(e.betrag);F.besch.checked=e.bescheinigung;
+    resetForm();editingId=e.id;ensureParts(e);setAnrede(e.anrede||'');F.vor.value=e.vorname||'';F.nach.value=e.nachname||'';F.firma.value=e.firma||'';F.strasse.value=e.strasse;F.plz.value=e.plz;F.ort.value=e.ort;F.email.value=e.email||'';F.betrag.value=fmt(e.betrag);F.besch.checked=e.bescheinigung;
     const d=e.stammId&&stamm.find(s=>s.id===e.stammId);if(d)setLinked(d);else linkedId=e.stammId||'';
     $('#editBanner').style.display='block';$('#btnConfirm').textContent='Änderung speichern';showTab('erfassen')}
   if(dl){const e=entries.find(x=>x.id===dl.dataset.del);if(e&&(await ask(`Eintrag „${e.name} – ${eur(e.betrag)}“ wirklich löschen?`,{ok:'Löschen',danger:true}))){entries=entries.filter(x=>x!==e);store(LS.entries,entries);renderAll()}}
@@ -612,7 +619,7 @@ async function doMerge(){
     nFiles++;
     for(const r of rows.slice(1)){const g=k=>ix(k)>=0?String(r[ix(k)]??'').trim():'';
       const id=g('ID');if(!id||all.has(id))continue;
-      all.set(id,{id,stammId:g('StammID'),anrede:ix('Anrede')>=0?g('Anrede'):null,name:g('Name'),...(ix('Nachname')>=0?{vorname:g('Vorname'),nachname:g('Nachname'),firma:g('Firma')}:{}),strasse:g('Strasse'),plz:g('PLZ'),ort:g('Ort'),betrag:parseAmount(g('Betrag')),
+      all.set(id,{id,stammId:g('StammID'),anrede:ix('Anrede')>=0?g('Anrede'):null,name:g('Name'),...(ix('Nachname')>=0?{vorname:g('Vorname'),nachname:g('Nachname'),firma:g('Firma')}:{}),strasse:g('Strasse'),plz:g('PLZ'),ort:g('Ort'),email:ix('Email')>=0?g('Email'):null,betrag:parseAmount(g('Betrag')),
         bescheinigung:/^(ja|1|x|true)$/i.test(g('Bescheinigung')),bemerkung:g('Bemerkung'),kassierer:g('Kassierer'),zeitTxt:g('Zeitpunkt')})}
   }
   merged=[...all.values()];
@@ -636,7 +643,7 @@ async function doMerge(){
    ${merged.map(e=>`<tr class="${e._dup?'dup':''}"><td>${esc(e.name)}${e.bescheinigung?' 📄':''}</td><td>${esc(e.strasse)}</td><td class="num">${eur(e.betrag)}</td><td>${esc(e.kassierer)}</td></tr>`).join('')}</table></div>`
    :'<div class="empty">Keine Einträge gefunden.</div>');
   const b=$('#mergeDl');if(b)b.onclick=()=>downloadFile(`neujahrsblasen_gesamt_${today()}.csv`,
-    toCSV([[...EXPORT_HEAD,'Doppelt pruefen'],...merged.map(e=>[e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,e.zeitTxt,e._dup?'ja':''])]));
+    toCSV([[...EXPORT_HEAD,'Doppelt pruefen'],...merged.map(e=>[e.id,e.stammId,e.anrede??'',e.name,e.vorname,e.nachname,e.firma,e.strasse,e.plz,e.ort,e.email??'',fmt(e.betrag),e.bescheinigung?'ja':'nein',e.bemerkung,e.kassierer,e.zeitTxt,e._dup?'ja':''])]));
   const m=$('#masterDl');if(m)m.onclick=()=>{
     const r=buildMaster($('#masterOnlyB').checked);
     downloadFile(`spenderliste_aktualisiert_${today()}.csv`,toCSV([r.headers,...r.rows]));
@@ -667,6 +674,7 @@ function buildMaster(onlyBesch){
   if(map.betrag<0){headers.push('Betrag');map.betrag=headers.length-1}
   if((map.anrede??-1)<0&&merged.some(e=>e.anrede)){headers.push('Anrede');map.anrede=headers.length-1}
   if((map.firma??-1)<0&&merged.some(e=>e.firma)){headers.push('Firma');map.firma=headers.length-1}
+  if((map.email??-1)<0){headers.push('E-Mail');map.email=headers.length-1}
   if(/\b(19|20)\d\d\b/.test(headers[map.betrag]))headers[map.betrag]='Betrag letzte Spende';
   let li=headers.findIndex(h=>/^(letzte spende|eingang|eingangsdatum|datum)$/.test(norm(h)));if(li<0){headers.push('Letzte Spende');li=headers.length-1}
   const sc=headers.findIndex(h=>/schrift|buchstaben|worten/.test(norm(h)));
@@ -674,6 +682,7 @@ function buildMaster(onlyBesch){
   const pad=r=>{while(r.length<W)r.push('');return r};
   const setFields=(r,e,old)=>{
     if(map.anrede>=0&&e.anrede!=null&&(!old||e.anrede!==(old.anrede||'')))r[map.anrede]=e.anrede;
+    if(e.email!=null&&(!old||e.email!==(old.email||'')))r[map.email]=e.email;
     if(!old||norm(e.name)!==norm(old.name)){
       const v=e.vorname||'',n=e.nachname||'',f=e.firma||'';
       if(map.vorname>=0)r[map.vorname]=v;
@@ -749,7 +758,7 @@ function renderGen(){
 }
 function buildKassiererFile(){
   if(!stamm.length){toast('Zuerst eine Spenderliste laden',true);return null}
-  const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',strasse,plz,ort,betrag}));
+  const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,email,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',email:email||'',strasse,plz,ort,betrag}));
   const payload={donors,created:new Date().toISOString(),defPlz:meta.defPlz||'',defOrt:meta.defOrt||''};
   const tag='<script id="embedded" type="application/json">'+JSON.stringify(payload).replace(/</g,'\\u003c')+'<\/script>';
   const html=PRISTINE.replace('</head>',tag+'</head>');
@@ -788,7 +797,7 @@ $('#encDl').onclick=async()=>{
   if(!(window.crypto&&crypto.subtle)){toast('Dieser Browser kann nicht verschlüsseln – bitte Chrome oder Firefox am PC nutzen',true);return}
   $('#encDl').disabled=true;$('#encInfo').textContent='Verschlüssele …';
   try{
-    const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',strasse,plz,ort,betrag}));
+    const donors=stamm.map(({id,name,vorname,nachname,firma,anrede,email,strasse,plz,ort,betrag})=>({id,name,vorname,nachname,firma,anrede:anrede||'',email:email||'',strasse,plz,ort,betrag}));
     const enc=await encryptPayload({donors,created:new Date().toISOString(),defPlz:meta.defPlz||'',defOrt:meta.defOrt||''},pw);
     const chk=await decryptPayload(enc,pw);if(chk.donors.length!==donors.length)throw new Error('Prüfung fehlgeschlagen');
     downloadFile('spender.json',JSON.stringify(enc),'application/json');
